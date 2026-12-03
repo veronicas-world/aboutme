@@ -14,10 +14,10 @@
  */
 
 const PLAYBACK_SPEED = 2;
-const MAIN = 4100; // ms of storm before the landing
-const LAND_START = 3600; // first bio word leaves for the page
-const LAND_SPAN = 1050; // last word leaves this much later (reading order)
-const LAND_FLIGHT = 460;
+const LAND_START = 3500; // first bio word leaves for the page
+const MAIN = LAND_START + 100;
+const LAND_SPAN = 350; // last word leaves this much later (reading order)
+const LAND_FLIGHT = 280;
 const HANDOVER = 220;
 const TOTAL = LAND_START + LAND_SPAN + LAND_FLIGHT + HANDOVER;
 
@@ -39,12 +39,8 @@ type Lander = {
   font: string;
   slotX: number;
   slotY: number;
-  x0: number;
-  y0: number;
-  c1x: number;
-  c1y: number;
-  c2x: number;
-  c2y: number;
+  dx: number;
+  dy: number;
   s0: number;
   leave: number;
 };
@@ -73,6 +69,9 @@ const BLUE_LIGHT = ["#9fe6ff", "#bdf1ff", "#7fd8f7", "#c9f4ff"];
 const HOTS = ["#ff6a1a", "#f0441e", "#ff8a2a", "#e8321e", "#ff5a36", "#ffb21a", "#d82a2a"];
 const PASTELS = ["#ffd23a", "#ff8fc8", "#e05ad8", "#b9a2ff", "#8a6cff", "#9ef0c0", "#c9f06a", "#7fd8f7", "#ffb0a0", "#ffe27a", "#a8f0ff", "#f7a8ff"];
 const BARCOLS = ["#33c4f2", "#1f6fe0", "#7fd8f7", "#b9a2ff", "#8a6cff", "#ff8fc8", "#4fd6e8", "#2350d8", "#e05ad8", "#5ad1e6", "#ff5a7a"];
+const FINAL_BLUES = ["#3e83ef", "#44cbf4", "#67def3", "#92ecea"];
+const FINAL_LIGHT = ["#b6f4ff", "#c7f7ee", "#e0d7ff"];
+const FINAL_ACCENTS = ["#9a81e9", "#bfeebd", "#ffd976", "#ffad68", "#f7b6d3"];
 const STOP = new Set(
   "a an the and or but of to in on at for with by from as is are was were be been it its this that these those i me my we our you your he she they them his her their not no so if then than into over about up out just also very can will would could should do does did have has had".split(" ")
 );
@@ -85,6 +84,7 @@ const sstep = (a: number, b: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const finale = (ms: number) => sstep(LAND_START - 1000, LAND_START - 200, ms);
 const letters = (w: string) => w.replace(/[^A-Za-zÀ-ÿ0-9'’&-]/g, "");
 
 function prepText(tokens: string[]) {
@@ -377,26 +377,22 @@ export function startIntroFlow(root: HTMLElement, canvas: HTMLCanvasElement): An
     const part = spans.length > 1 ? i / (spans.length - 1) : 0;
     const slotX = rects[i].left;
     const slotY = rects[i].top + rise;
-    const [ax, ay] = attractor(i);
-    const x0 = clamp(ax + rnd(-0.3, 0.3) * W, -40, W - 40);
-    const y0 = clamp(ay + rnd(-0.3, 0.3) * H, 20, H + 20);
-    const sweep = rnd(-1, 1) * VMIN * 0.25;
     return {
       s: texts[i],
       font: bioFont,
       slotX,
       slotY,
-      x0,
-      y0,
-      c1x: x0 + (slotX - x0) * 0.3 - (slotY - y0) * 0.35 + sweep,
-      c1y: y0 + (slotY - y0) * 0.3 + (slotX - x0) * 0.35,
-      c2x: slotX - size * 2.4,
-      c2y: slotY - size * 1.1,
-      s0: rnd(0.75, 1.5),
+      dx: rnd(-0.12, 0.12) * VMIN,
+      dy: rnd(-0.09, 0.05) * VMIN,
+      s0: rnd(0.9, 1.15),
       leave: (LAND_START + part * LAND_SPAN) / 1000,
     };
   });
 
+  const endingColor = () => {
+    const mix = finale(t * 1000);
+    return mix > 0 && Math.random() < mix;
+  };
   const spawnBig = (p: number) => {
     const sz = VMIN * lerp(0.04, 0.026, sstep(0, 0.28, p)) * rnd(0.75, 1.2);
     const s = Math.random() < 0.5 ? pick(T.motif) : pick(T.words);
@@ -413,7 +409,9 @@ export function startIntroFlow(root: HTMLElement, canvas: HTMLCanvasElement): An
     const sz = (p < 0.28 ? lerp(17, 13.5, sstep(0, 0.28, p)) : lerp(13.5, 10.5, sstep(0.28, 0.85, p))) * rnd(0.85, 1.15) * KT;
     tx.font = fontPx(sz);
     const ws = ph.map((w) => tx.measureText(w).width);
-    const type = pick(["arc", "arc", "arc", "line", "column", "spiral", "diag", "wave", "column"]);
+    const type = endingColor()
+      ? pick(["line", "column", "diag"])
+      : pick(["arc", "arc", "arc", "line", "column", "spiral", "diag", "wave", "column"]);
     const gap = sz * rnd(0.25, 0.55);
     let x = rnd(W * 0.04, W * 0.8),
       y = rnd(H * 0.08, H * 0.92);
@@ -474,14 +472,16 @@ export function startIntroFlow(root: HTMLElement, canvas: HTMLCanvasElement): An
     const spread = (kind === 0 ? 0.11 : 0.14) * Math.max(W, H);
     const x = Math.random() < 0.9 ? axp + rnd(-spread, spread) : rnd(0, W);
     const y = Math.random() < 0.9 ? ayp + rnd(-spread * 0.7, spread * 0.7) : rnd(0, H);
-    if (kind === 0) agents.push({ k: 0, x, y, px: x, py: y, vx: rnd(-3, 3), vy: rnd(-3, 3), w: rnd(7, 26) * K * lerp(1, 1.3, p), c1: pick(BLUES), c2: pick(BLUE_LIGHT), born: t, life: rnd(0.7, 2.1) });
-    else agents.push({ k: 1, x, y, px: x, py: y, vx: rnd(-6, 6), vy: rnd(-6, 6), w: rnd(3, 10) * K, c1: Math.random() < 0.8 ? pick(HOTS) : pick(PASTELS), c2: "", born: t, life: rnd(0.12, 0.5) });
+    const late = endingColor();
+    if (kind === 0) agents.push({ k: 0, x, y, px: x, py: y, vx: rnd(-3, 3), vy: rnd(-3, 3), w: rnd(7, 26) * K * lerp(1, 1.3, p), c1: pick(late ? FINAL_BLUES : BLUES), c2: pick(late ? FINAL_LIGHT : BLUE_LIGHT), born: t, life: rnd(0.7, 2.1) });
+    else agents.push({ k: 1, x, y, px: x, py: y, vx: rnd(-6, 6), vy: rnd(-6, 6), w: rnd(3, 10) * K, c1: late ? pick(FINAL_ACCENTS) : Math.random() < 0.8 ? pick(HOTS) : pick(PASTELS), c2: late ? "#ef873d" : "#b8200f", born: t, life: rnd(0.12, 0.5) });
   };
   const spawnRiver = (p: number) => {
     const [axp, ayp] = attractor((Math.random() * attract.length) | 0);
     const x = axp + rnd(-0.18, 0.18) * W,
       y = ayp + rnd(-0.18, 0.18) * H;
-    agents.push({ k: 2, x, y, px: x, py: y, vx: rnd(-4, 4), vy: rnd(-4, 4), w: rnd(14, 34) * K * lerp(1, 1.2, p), c1: pick(RIVERS), c2: pick(BLUE_LIGHT), born: t, life: rnd(1.4, 3.2), trail: [], ph: rnd(6.28) });
+    const late = endingColor();
+    agents.push({ k: 2, x, y, px: x, py: y, vx: rnd(-4, 4), vy: rnd(-4, 4), w: rnd(14, 34) * K * lerp(1, 1.2, p), c1: pick(late ? FINAL_BLUES : RIVERS), c2: pick(late ? FINAL_LIGHT : BLUE_LIGHT), born: t, life: rnd(1.4, 3.2), trail: [], ph: rnd(6.28) });
   };
   const spawnWash = () => {
     const [axp, ayp] = attractor((Math.random() * attract.length) | 0);
@@ -489,7 +489,9 @@ export function startIntroFlow(root: HTMLElement, canvas: HTMLCanvasElement): An
     const x = axp + (Math.random() + Math.random() - 1) * sp,
       y = ayp + (Math.random() + Math.random() - 1) * sp * 0.8;
     const r = Math.random();
-    const c1 = r < 0.5 ? pick(PASTELS) : r < 0.75 ? pick(BLUE_LIGHT.concat(BLUES)) : pick(HOTS);
+    const c1 = endingColor()
+      ? pick(r < 0.5 ? FINAL_LIGHT : FINAL_ACCENTS)
+      : r < 0.5 ? pick(PASTELS) : r < 0.75 ? pick(BLUE_LIGHT.concat(BLUES)) : pick(HOTS);
     agents.push({ k: 3, x, y, px: x, py: y, vx: rnd(-5, 5), vy: rnd(-5, 5), w: rnd(14, 48) * K, c1, c2: "", born: t, life: rnd(0.35, 1.1) });
   };
   const spawnBar = () => {
@@ -498,7 +500,7 @@ export function startIntroFlow(root: HTMLElement, canvas: HTMLCanvasElement): An
     const cols: string[] = [];
     for (let i = 0; i < n; i++) {
       ws.push(rnd(8, 26) * K);
-      cols.push(pick(BARCOLS));
+      cols.push(pick(endingColor() ? (i % 2 ? FINAL_ACCENTS : FINAL_BLUES) : BARCOLS));
     }
     const [axp, ayp] = attractor((Math.random() * attract.length) | 0);
     bars.push({ x: Math.random() < 0.7 ? axp + rnd(-W * 0.25, W * 0.2) : rnd(0, W), y: Math.random() < 0.7 ? ayp + rnd(-H * 0.3, H * 0.2) : rnd(0, H), h: rnd(30, 200) * K, cols, ws, born: t, life: rnd(0.08, 0.3), dir: Math.random() < 0.5 ? 1 : -1 });
@@ -566,10 +568,11 @@ export function startIntroFlow(root: HTMLElement, canvas: HTMLCanvasElement): An
   const step = (dt: number) => {
     const ms = t * 1000;
     const p = clamp(ms / MAIN, 0, 1);
-    const out = sstep(LAND_START - 300, MAIN + 300, ms); // storm winding down
+    const out = sstep(LAND_START - 120, LAND_START + LAND_SPAN, ms);
+    const late = finale(ms);
     simT += dt * (1 + 1.5 * sstep(0.3, 1, p));
-    amt = lerp(1.4, 3.2, sstep(0, 0.5, p)) + 3.5 * sstep(0.8, 1, p);
-    vortex = 1.5 * sstep(0.22, 0.42, p) * (1 - sstep(0.8, 0.98, p));
+    amt = lerp(lerp(1.4, 3.2, sstep(0, 0.5, p)), 1.4, late);
+    vortex = 1.5 * sstep(0.22, 0.42, p) * (1 - late);
     vcx = 0.5 + 0.16 * Math.sin(simT * 0.35);
     vcy = 0.5 + 0.12 * Math.cos(simT * 0.29);
 
@@ -683,7 +686,7 @@ export function startIntroFlow(root: HTMLElement, canvas: HTMLCanvasElement): An
       ix.stroke();
       if (a.k === 1 && a.w > 5) {
         ix.globalAlpha = 0.8 * (1 - out);
-        ix.strokeStyle = "#b8200f";
+        ix.strokeStyle = a.c2;
         ix.lineWidth = a.w * taper * 0.35;
         ix.beginPath();
         ix.moveTo(a.px, a.py);
@@ -713,7 +716,9 @@ export function startIntroFlow(root: HTMLElement, canvas: HTMLCanvasElement): An
       const x = axp + (Math.random() + Math.random() + Math.random() - 1.5) * sp;
       const y = ayp + (Math.random() + Math.random() + Math.random() - 1.5) * sp * 0.75;
       ix.globalAlpha = rnd(0.35, 0.85);
-      ix.fillStyle = Math.random() < 0.3 ? pick(BLUES) : Math.random() < 0.25 ? pick(HOTS) : pick(PASTELS);
+      ix.fillStyle = endingColor()
+        ? pick(Math.random() < 0.5 ? FINAL_BLUES : FINAL_ACCENTS)
+        : Math.random() < 0.3 ? pick(BLUES) : Math.random() < 0.25 ? pick(HOTS) : pick(PASTELS);
       const s = rnd(1.2, 5) * K;
       ix.fillRect(x, y, s * rnd(0.6, 2.4), s * rnd(0.5, 1.6));
     }
@@ -796,11 +801,7 @@ export function startIntroFlow(root: HTMLElement, canvas: HTMLCanvasElement): An
   const landerPose = (l: Lander, k: number): [number, number, number] => {
     const e = 1 - Math.pow(1 - clamp(k, 0, 1), 2.4);
     const f = 1 - e;
-    const a = f * f * f,
-      b = 3 * f * f * e,
-      c = 3 * f * e * e,
-      d = e * e * e;
-    return [a * l.x0 + b * l.c1x + c * l.c2x + d * l.slotX, a * l.y0 + b * l.c1y + c * l.c2y + d * l.slotY, lerp(l.s0, 1, sstep(0, 0.85, k))];
+    return [l.slotX + l.dx * f, l.slotY + l.dy * f, lerp(l.s0, 1, e)];
   };
 
   /* --- the color layer --- */
@@ -809,8 +810,9 @@ export function startIntroFlow(root: HTMLElement, canvas: HTMLCanvasElement): An
     const p = clamp(ms / MAIN, 0, 1);
     const f60 = dt * 60;
     // Washes back to the page color: lightly during the storm, fully during the landing.
-    const decay60 = lerp(0.05, 0.031, sstep(0, 0.35, p)) + 0.02 * sstep(0.84, 1, p) + 0.16 * sstep(LAND_START, LAND_START + 700, ms);
-    const decay = ms > LAND_START + LAND_SPAN ? 1 : 1 - Math.pow(1 - decay60, f60);
+    const decay60 = lerp(0.05, 0.031, sstep(0, 0.35, p)) + 0.045 * finale(ms);
+    const wash = sstep(LAND_START, TOTAL - HANDOVER, ms);
+    const decay = lerp(1 - Math.pow(1 - decay60, f60), 1, wash);
     const block = (burst ? rnd(18, 34) : rnd(10, 16)) * S * 1.5;
     if (gl) {
       gl.bindTexture(gl.TEXTURE_2D, injTex);
@@ -869,7 +871,7 @@ export function startIntroFlow(root: HTMLElement, canvas: HTMLCanvasElement): An
   /* --- the crisp layer: live words, little drawn frames, landing bio --- */
   const crisp = () => {
     const ms = t * 1000;
-    const storm = 1 - sstep(LAND_START + 150, MAIN + 500, ms);
+    const storm = 1 - sstep(LAND_START - 80, LAND_START + LAND_SPAN, ms);
     tx.setTransform(1, 0, 0, 1, 0, 0);
     tx.clearRect(0, 0, canvas.width, canvas.height);
     tx.setTransform(DPR, 0, 0, DPR, 0, 0);
