@@ -65,14 +65,6 @@ export default function AboutPage() {
             </a>{" "}
             messages. You can also find me on{" "}
             <a
-              href="https://github.com/veronicas-world"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub
-            </a>{" "}
-            and{" "}
-            <a
               href="https://x.com/deleuzetional"
               target="_blank"
               rel="noopener noreferrer"
