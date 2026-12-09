@@ -1,4 +1,3 @@
-import HomeOpening from "@/components/HomeOpening";
 import { site } from "@/content/site";
 
 // Turns [text](url) in a bio paragraph into an external link.
@@ -34,22 +33,28 @@ function withLinks(text: string) {
 export default function Home() {
   const heroParas = site.heroLead.split("\n\n");
 
+  // The graffiti opening is archived in HomeOpening; wrap the bio in <HomeOpening> to bring it back.
   return (
-    <HomeOpening>
-      <figure className="home-portrait">
-        <img
-          src="/veronica-headshot.webp"
-          alt="Veronica Agudelo on campus"
-          width={512}
-          height={435}
-          decoding="async"
-        />
-      </figure>
-      <div className="home-bio-copy">
-        {heroParas.map((para, i) => (
-          <p key={i}>{withLinks(para)}</p>
-        ))}
+    <main id="top" className="wrap home-main">
+      <h1 className="home-name">{site.name}</h1>
+      <div className="home-intro">
+        <div className="home-bio">
+          <figure className="home-portrait">
+            <img
+              src="/veronica-headshot.webp"
+              alt="Veronica Agudelo on campus"
+              width={512}
+              height={435}
+              decoding="async"
+            />
+          </figure>
+          <div className="home-bio-copy">
+            {heroParas.map((para, i) => (
+              <p key={i}>{withLinks(para)}</p>
+            ))}
+          </div>
+        </div>
       </div>
-    </HomeOpening>
+    </main>
   );
 }

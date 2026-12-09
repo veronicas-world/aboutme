@@ -320,6 +320,10 @@ a { color: inherit; text-decoration: none; }
   .xp-mark img.tall { max-height: 28px; }
   .xp-mark img.wide { max-height: 16px; }
 }
+@media (max-width: 360px) {
+  /* Leaves room for the longest company name, which doesn't wrap, beside the wider phone margins. */
+  .xp-mark { width: 72px; }
+}
 .xp-mark-stacked { height: auto; }
 .xp-mark-stacked img.tall { max-height: clamp(58px, 10vw, 72px); }
 /* ---- footer ---- */

@@ -13,9 +13,12 @@ html, body { background: #ffffff; }
 /* ---- dotted flourish tracing the top-left corner of every page ---- */
 .page {
   --corner-top: 8px;
+  --corner-left: 4px;
   --corner-w: clamp(100px, 28vw, 120px);
-  /* Tuck the far-left edge off-screen so the stem stays inside the 22px text margin. */
-  --corner-left: calc(18px - var(--corner-w) * 0.22);
+}
+@media (width <= 820px) {
+  /* The flourish's stem runs down the left margin, so the margin widens to keep text clear of it. */
+  .page { --pad: calc(var(--corner-left) + var(--corner-w) * 0.22 + 2px); }
 }
 @media (width > 820px) {
   .page {
@@ -107,8 +110,8 @@ html, body { background: #ffffff; }
 
 /* Hide the server-rendered page while a fresh opening is waiting for its script. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  html:not(:has(:target)) .page:has(.home-intro:not([data-playing], [data-settled])) > :is(.site-corner, .site-ending),
-  html:not(:has(:target)) .home-main:has(.home-intro:not([data-playing], [data-settled])) > :is(.home-name, .home-intro) {
+  html:not(:has(:target)) .page:has(.home-intro:has(> .intro-flow):not([data-playing], [data-settled])) > :is(.site-corner, .site-ending),
+  html:not(:has(:target)) .home-main:has(.home-intro:has(> .intro-flow):not([data-playing], [data-settled])) > :is(.home-name, .home-intro) {
     visibility: hidden;
     animation: home-startup-fallback 0s 4s forwards;
   }
