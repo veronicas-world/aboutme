@@ -15,7 +15,9 @@ export default function Nav() {
         return (
           <Link
             key={href}
-            href={href}
+            // Home is a jump back to the top, not a fresh visit that replays the opening.
+            href={href === "/" ? "/#top" : href}
+            prefetch={href === "/" ? false : undefined}
             className={active ? "active" : undefined}
             aria-current={current ? "page" : undefined}
           >

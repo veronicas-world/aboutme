@@ -56,6 +56,12 @@ html, body { background: #ffffff; }
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+@media (max-width: 380px) {
+  .site-footer-nav { column-gap: 9px; padding-inline: 8px; letter-spacing: 0.06em; }
+}
+@media (max-width: 345px) {
+  .site-footer-nav { column-gap: 7px; padding-inline: 4px; font-size: 10px; letter-spacing: 0.04em; }
+}
 .site-footer .site-footer-nav a {
   display: inline-flex;
   align-items: center;

@@ -22,7 +22,6 @@
   --font-serif: Georgia, "Times New Roman", serif;
   --font-display: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
-  --dotted-divider: url("/ornaments/dotted-divider.svg");
 }
 
 ::selection { background: #f4cced; color: var(--ink); }
@@ -125,7 +124,7 @@
 @keyframes footer-enter {
   from { opacity: 0; }
 }
-/* Interior pages echo the reference in type and small dotted ornaments. */
+/* Interior pages echo the reference in type; titles and sections are set apart by space alone. */
 .page :where(h1, h2, h3, h4) {
   font-family: var(--font-display);
   text-wrap: balance;
@@ -134,25 +133,11 @@
   text-align: left;
   position: relative;
   isolation: isolate;
-  padding-block-end: 48px;
-}
-.wrap > header.tcenter::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 31px;
-  background: var(--dotted-divider) left center / 144px auto no-repeat;
-  pointer-events: none;
 }
 .wrap > header.tcenter > .mono { color: var(--accent); }
 .wrap > header.about-heading {
   max-width: 940px;
   margin: 0 auto 48px;
-  padding-block-end: 62px;
-}
-.wrap > header.about-heading::after {
-  height: 41px;
-  background-size: 194px auto;
 }
 .about-heading-label {
   margin-block-end: clamp(24px, 4.3vw, 40px);
@@ -203,9 +188,11 @@
 .page-serif .xp-section { font-family: var(--font-mono) !important; }
 .xp-row:hover, .xp-row:focus-within { background: linear-gradient(90deg, #fff5fb, transparent 70%); }
 .fleuron, .xp-section ~ .xp-section::before,
-.readings .article h3:not(:first-child)::before, .article hr {
-  height: 31px;
-  background: var(--dotted-divider) center / 144px auto no-repeat;
+.readings .article h3:not(:first-child)::before { display: none; }
+.article hr {
+  height: 7px;
+  background: var(--sparkle) center / 7px 7px no-repeat;
+  image-rendering: pixelated;
   -webkit-mask: none;
   mask: none;
 }

@@ -38,6 +38,7 @@ export const site = {
 
 // ---- NAVIGATION -----------------------------------------------------------
 export const nav = [
+  { label: "Home", href: "/" },
   { label: "Experience", href: "/experience" },
   // Projects page archived: hidden from the menu, but /projects still works.
   // { label: "Projects", href: "/projects" },
