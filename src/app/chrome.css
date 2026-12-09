@@ -13,8 +13,9 @@ html, body { background: #ffffff; }
 /* ---- dotted flourish tracing the top-left corner of every page ---- */
 .page {
   --corner-top: 8px;
-  --corner-left: 4px;
-  --corner-w: 68px;
+  --corner-w: clamp(100px, 28vw, 120px);
+  /* Tuck the far-left edge off-screen so the stem stays inside the 22px text margin. */
+  --corner-left: calc(18px - var(--corner-w) * 0.22);
 }
 @media (width > 820px) {
   .page {
@@ -35,7 +36,7 @@ html, body { background: #ffffff; }
 .site-corner-home {
   position: absolute;
   inset: 0 auto auto 0;
-  inline-size: max(44px, 32%);
+  inline-size: max(52px, 32%);
   block-size: max(44px, 18%);
   pointer-events: auto;
 }
@@ -69,11 +70,20 @@ html, body { background: #ffffff; }
   color: inherit;
   text-decoration: none;
 }
-.site-footer .site-footer-nav a:is(:hover, :focus-visible, .active) {
+.site-footer .site-footer-nav a:is(:hover, :focus-visible) {
   color: inherit;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
+}
+/* The current section is marked with the small pixel star instead of an underline. */
+.site-footer .site-footer-nav a.active::before {
+  content: "";
+  inline-size: 7px;
+  block-size: 7px;
+  margin-inline-end: 5px;
+  background: var(--sparkle) center / contain no-repeat;
+  image-rendering: pixelated;
 }
 
 /* ---- home page: your name centered above the photo, then the bio ---- */
@@ -88,7 +98,7 @@ html, body { background: #ffffff; }
 }
 .home-intro { padding-block: clamp(22px, 3vw, 36px) clamp(14px, 2vw, 26px); }
 @media (max-width: 730px) {
-  .page .home-name { padding-block-start: 64px; }
+  .page .home-name { padding-block-start: 84px; }
   .home-intro { padding-block: 24px 14px; }
 }
 @media (max-width: 620px) {
