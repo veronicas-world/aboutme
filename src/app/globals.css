@@ -380,6 +380,8 @@ a { color: inherit; text-decoration: none; }
   .xp-mark img.tall { max-height: 28px; }
   .xp-mark img.wide { max-height: 16px; }
 }
+.xp-mark-stacked { height: auto; }
+.xp-mark-stacked img.tall { max-height: clamp(58px, 10vw, 72px); }
 /* ---- footer ---- */
 .footer-band { position: relative; border-top: 1px solid var(--line); margin-top: 40px; }
 .footer-contact {

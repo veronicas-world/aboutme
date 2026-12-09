@@ -100,8 +100,8 @@ export const experience = [
     role: "New Media",
     org: "Lightspeed Venture Partners",
     location: "NYC",
-    logo: "/logos/std/nav/lightspeed.webp",
-    logoWide: true,
+    logo: "/logos/std/nav/lightspeed-stacked.webp",
+    logoStacked: true,
   },
   {
     year: "Oct 2026 – Now",

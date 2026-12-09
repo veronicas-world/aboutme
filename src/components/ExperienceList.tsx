@@ -6,6 +6,7 @@ export type XP = {
   location?: string;
   logo?: string;
   logoWide?: boolean;
+  logoStacked?: boolean;
   note?: string;
 };
 
@@ -43,7 +44,7 @@ export default function ExperienceList({ items }: { items: XP[] }) {
               )}
               {e.note && <p className="xp-note">{e.note}</p>}
             </div>
-            <div className="xp-mark">
+            <div className={e.logoStacked ? "xp-mark xp-mark-stacked" : "xp-mark"}>
               {e.logo && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
