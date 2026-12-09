@@ -37,9 +37,8 @@ export default function HomeOpening({ children }: { children: ReactNode }) {
         finish();
         return;
       }
-      const navHeight = root.closest(".page")?.querySelector(".site-nav")?.getBoundingClientRect().height ?? 0;
       // Scroll before measuring, even when a reload restores a nonzero scroll position.
-      window.scrollTo({ top: copy.getBoundingClientRect().top + window.scrollY - navHeight - 20, behavior: "instant" });
+      window.scrollTo({ top: copy.getBoundingClientRect().top + window.scrollY - 20, behavior: "instant" });
       if (motion.matches) {
         finish();
         return;

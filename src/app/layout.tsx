@@ -3,7 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import "./pastel.css";
 import "./chrome.css";
-import Nav from "@/components/Nav";
+import SiteCorner from "@/components/SiteCorner";
 import SiteFooter from "@/components/SiteFooter";
 
 export const viewport: Viewport = {
@@ -40,7 +40,7 @@ export default function RootLayout({
       <body>
         <a className="skip-to-navigation" href="#site-navigation">Skip to navigation</a>
         <div className="page">
-          <Nav />
+          <SiteCorner />
           {children}
           <div className="site-ending">
             <SiteFooter />

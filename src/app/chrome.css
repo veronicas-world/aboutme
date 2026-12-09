@@ -1,5 +1,5 @@
-/* Site chrome: pure white pages, your name and the menu in the system sans (SF Pro on Apple devices),
-   pink underline for the current page, and the wave landscape at the bottom. */
+/* Site chrome: pure white pages, a dotted flourish in the top-left corner, your name in bold
+   uppercase sans, and the menu above the pixel clouds at the bottom. */
 
 /* ---- pure white on every page ---- */
 :root {
@@ -10,102 +10,88 @@
 }
 html, body { background: #ffffff; }
 
-/* ---- top menu bar: centered links ---- */
-.site-nav {
-  background: rgba(255, 255, 255, 0.94);
-  border-bottom: 1px solid var(--line-soft);
+/* ---- dotted flourish tracing the top-left corner of every page ---- */
+.page {
+  --corner-top: 8px;
+  --corner-left: 4px;
+  --corner-w: 68px;
 }
-.site-nav-inner {
-  --nav-gap: 36px;
+@media (width > 820px) {
+  .page {
+    --corner-top: clamp(8px, 1.6vw, 22px);
+    --corner-left: clamp(8px, 1.6vw, 26px);
+    /* The stem stays left of the content column, which only widens past 1040px. */
+    --corner-w: clamp(68px, min(22vw, 217.8vw - 2173px), 290px);
+  }
+}
+.site-corner {
+  position: absolute;
+  z-index: 3;
+  inset: var(--corner-top) auto auto var(--corner-left);
+  inline-size: var(--corner-w);
+  pointer-events: none;
+}
+.site-corner img { display: block; inline-size: 100%; block-size: auto; }
+.site-corner-home {
+  position: absolute;
+  inset: 0 auto auto 0;
+  inline-size: max(44px, 32%);
+  block-size: max(44px, 18%);
+  pointer-events: auto;
+}
+/* Interior pages start below the dense top of the flourish. */
+.page > main:not(.home-main) {
+  margin-block-start: max(0px, calc(var(--corner-w) * 0.63 + var(--corner-top) - 40px));
+}
+
+/* ---- the menu sits at the bottom of every page, above the clouds ---- */
+.site-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: var(--nav-gap);
-  padding-block: 8px;
-  font: 17px/1.2 var(--font-name);
-  color: #1d1d1f;
+  column-gap: clamp(12px, 4vw, 48px);
+  padding: 0 12px 9px;
+  color: #000;
+  font: 800 11px / 1.2 Arial, Helvetica, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
-.site-nav-links { gap: var(--nav-gap); font-size: inherit; }
-.site-nav-inner a { text-decoration: none; transition: color 0.2s; }
-.site-nav-links a:is(:hover, .active) {
+.site-footer .site-footer-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+.site-footer .site-footer-nav a:is(:hover, :focus-visible, .active) {
+  color: inherit;
   text-decoration: underline;
-  text-decoration-color: var(--pink);
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-}
-.site-nav-inner a:hover { color: var(--accent); }
-.site-nav-home {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 44px;
-  block-size: 44px;
-  flex: 0 0 44px;
-}
-.home-tree {
-  display: block;
-  inline-size: 42px;
-  overflow: visible;
-}
-.site-nav-toggle {
-  font: 17px var(--font-name);
-  letter-spacing: 0;
-  text-transform: none;
-  color: #111;
-}
-@media (max-width: 820px) {
-  .site-nav-inner { justify-content: space-between; padding-block: 8px; }
-  .site-nav-links { gap: 0; background: #ffffff; border-bottom-color: var(--line-soft); text-align: center; }
-  .site-nav-links a { border-top-color: var(--line-soft); }
+  text-underline-offset: 4px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .page:not(:has(.home-intro:not([data-settled]))) .home-tree-trunk {
-    animation: tree-grow 0.65s ease-out 0.1s both;
-  }
-  .page:not(:has(.home-intro:not([data-settled]))) .home-tree-limbs path {
-    animation: tree-grow 0.62s ease-out 0.4s both;
-  }
-  .page:not(:has(.home-intro:not([data-settled]))) .home-tree-twigs {
-    animation: tree-bud 0.4s ease-out 0.76s both;
-  }
-  .page:not(:has(.home-intro:not([data-settled]))) .home-tree-sway {
-    transform-origin: 28px 50px;
-    animation: tree-wind 4.8s ease-in-out 1.16s infinite;
-  }
-}
-@keyframes tree-grow {
-  from { stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; }
-  12% { opacity: 1; }
-  to { stroke-dasharray: 1 1; stroke-dashoffset: 0; opacity: 1; }
-}
-@keyframes tree-bud {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@keyframes tree-wind {
-  /* Cross upright at the same speed on both sides of the loop. */
-  0% { transform: skewX(0); animation-timing-function: ease-out; }
-  25% { transform: skewX(-5deg); }
-  75% { transform: skewX(5deg); animation-timing-function: ease-in; }
-  100% { transform: skewX(0); }
-}
-
-/* ---- home page: your name centered at the top, then the bio ---- */
-.home-name {
+/* ---- home page: your name centered above the photo, then the bio ---- */
+.page .home-name {
   margin: 0 auto;
-  padding-block-start: clamp(44px, 6vw, 84px);
+  padding: clamp(64px, 7vw, 96px) 16px 0;
   text-align: center;
-  font: 400 clamp(30px, 3.2vw, 44px) / 1.15 var(--font-name);
-  letter-spacing: -0.01em;
-  color: #1d1d1f;
+  font: 800 clamp(22px, 2.65vw, 39px) / 1.1 Arial, Helvetica, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #181615;
 }
-.home-intro { padding-block: clamp(34px, 5vw, 68px) clamp(14px, 2vw, 26px); }
+.home-intro { padding-block: clamp(22px, 3vw, 36px) clamp(14px, 2vw, 26px); }
 @media (max-width: 730px) {
-  .home-name { padding-block-start: 34px; }
-  .home-intro { padding-block: 28px 14px; }
+  .page .home-name { padding-block-start: 64px; }
+  .home-intro { padding-block: 24px 14px; }
+}
+@media (max-width: 620px) {
+  .page .home-name { font-size: clamp(16px, 4.65vw, 25px); letter-spacing: 0.085em; }
 }
 
 /* Hide the server-rendered page while a fresh opening is waiting for its script. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  html:not(:has(:target)) .page:has(.home-intro:not([data-playing], [data-settled])) > :is(.site-nav, .site-ending),
+  html:not(:has(:target)) .page:has(.home-intro:not([data-playing], [data-settled])) > :is(.site-corner, .site-ending),
   html:not(:has(:target)) .home-main:has(.home-intro:not([data-playing], [data-settled])) > :is(.home-name, .home-intro) {
     visibility: hidden;
     animation: home-startup-fallback 0s 4s forwards;
@@ -115,17 +101,16 @@ html, body { background: #ffffff; }
   to { visibility: visible; }
 }
 
-/* The menu and name fade in once the opening has played. */
+/* The flourish and name fade in once the opening has played. */
 @media (prefers-reduced-motion: no-preference) {
-  .page:has(.home-intro[data-playing]) > .site-nav,
+  .page:has(.home-intro[data-playing]) > .site-corner,
   .home-main:has(.home-intro[data-playing]) > .home-name {
     opacity: 0;
     visibility: hidden;
   }
-  .page:has(.home-intro[data-settled]) > .site-nav,
+  .page:has(.home-intro[data-settled]) > .site-corner,
   .home-main:has(.home-intro[data-settled]) > .home-name { animation: footer-enter 0.5s ease-out; }
-}
-/* ---- bottom of every page: the pixel-cloud landscape ---- */
+}/* ---- bottom of every page: the pixel-cloud landscape ---- */
 /* Every page fills the window. The clouds sit just under the content and take up
    a little of any spare room, so there's never a big gap above them. */
 .page {
