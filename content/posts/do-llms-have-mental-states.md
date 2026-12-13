@@ -2,10 +2,10 @@
 title: "Do LLMs have mental states?"
 date: "2026-11-06"
 full: true
-cover: "/writings/do-llms-have-mental-states.jpg"
+cover: "/writings/do-llms-have-mental-states.gif"
 ---
 
-![](/writings/do-llms-have-mental-states.jpg)
+![A figure made of typed characters, walking in place](/writings/do-llms-have-mental-states.gif)
 
 You and I have probably ascribed beliefs, intentions and other mental states to LLMs in conversation. For example, I might say “Claude thinks XYZ,” or “ChatGPT just tries to agree with me.” It is a casual thing that we do, and, well, somewhat encouraged by the products themselves (Claude “fathoms” and “contemplates” while I await a response). Of course, when we do so, we do not mean that LLMs have mental states. That would be quite a radical ontological perspective to take, and few agree with the Hermeneutic school (attributing a certain ontology to you on behalf of your language) anyway. So what are we doing when we make these ascriptions? I would argue that it is an example of Berkeley’s infamous “think with the learned, and speak with the vulgar” maxim – we speak like this because it is a harmless and practical manner of speaking, but, upon reflection, we shouldn’t take it as ontology.
 

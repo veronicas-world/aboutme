@@ -444,6 +444,15 @@ a { color: inherit; text-decoration: none; }
 .post-building-a-findable-future-with-factory .article > p:first-child img {
   width: 320px;
 }
+/* The walking ASCII figure is drawn at 2x; showing it at half size keeps the characters crisp. */
+.post-do-llms-have-mental-states .article > p:first-child img {
+  width: 345px;
+}
+/* Show the whole tall figure in the 3:2 thumbnail; multiply lets the card's hover tint show through its white. */
+.post-card-thumb[src$="/do-llms-have-mental-states.gif"] {
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
 .post-american-frontier-urban-heartland .article > p:has(> img + em) {
   max-width: 580px;
   margin: 1.5em auto;
