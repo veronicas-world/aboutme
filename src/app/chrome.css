@@ -41,7 +41,7 @@ html, body { background: #ffffff; }
 .site-corner img { display: block; inline-size: 100%; block-size: auto; }
 /* The small dotted vine in the top-right corner. Both images share a 502px-wide source scale,
    so tying its width to the flourish keeps their dots the same size on screen. */
-.page { --corner-end-w: calc(var(--corner-w) * 299 / 502); }
+.page { --corner-end-w: calc(var(--corner-w) * 213 / 502); }
 .site-corner-end {
   inset: var(--corner-top) var(--corner-left) auto auto;
   inline-size: var(--corner-end-w);

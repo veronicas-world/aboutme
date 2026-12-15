@@ -9,11 +9,7 @@ export default function SiteCorner() {
         <Link href="/#top" prefetch={false} className="site-corner-home" />
       </div>
       <div className="site-corner site-corner-end" aria-hidden="true">
-        {/* Phones get the short version: a long stem down the right edge would crowd the text. */}
-        <picture>
-          <source media="(width > 820px)" srcSet="/ornaments/corner-vine.webp" width={299} height={627} />
-          <img src="/ornaments/corner-vine-short.webp" alt="" width={299} height={138} decoding="async" />
-        </picture>
+        <img src="/ornaments/corner-vine.webp" alt="" width={213} height={321} decoding="async" />
       </div>
     </>
   );
