@@ -39,6 +39,12 @@ html, body { background: #ffffff; }
   pointer-events: none;
 }
 .site-corner img { display: block; inline-size: 100%; block-size: auto; }
+/* The small dotted curl that mirrors the flourish in the top-right corner. */
+.page { --corner-end-w: clamp(64px, 8vw, 120px); }
+.site-corner-end {
+  inset: var(--corner-top) var(--corner-left) auto auto;
+  inline-size: var(--corner-end-w);
+}
 .site-corner-home {
   position: absolute;
   inset: 0 auto auto 0;
