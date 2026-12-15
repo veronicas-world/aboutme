@@ -9,7 +9,7 @@ export default function SiteCorner() {
         <Link href="/#top" prefetch={false} className="site-corner-home" />
       </div>
       <div className="site-corner site-corner-end" aria-hidden="true">
-        <img src="/ornaments/corner-vine.webp" alt="" width={378} height={577} decoding="async" />
+        <img src="/ornaments/corner-vine.webp" alt="" width={378} height={587} decoding="async" />
       </div>
     </>
   );
