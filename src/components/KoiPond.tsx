@@ -545,19 +545,31 @@ function makePond(W: number): Pond {
   };
 
   // Pads grow in loose clumps (one big pad with smaller ones around it), with open water
-  // between clumps and the odd stray pad.
-  const placed: { x: number; y: number; r: number; size: number }[] = [];
+  // between clumps and the odd stray pad. One clump always sits in the upper middle, and
+  // the rest are spread across the width so they never all bunch up in one corner.
+  const placed: { x: number; y: number; r: number; size: number; bloom?: boolean }[] = [];
   const fits = (x: number, y: number, r: number, own: number) =>
     placed.every((p, i) => Math.hypot(p.x - x, p.y - y) >= (i >= own ? (p.r + r) * 0.85 : p.r + r + 8));
   const clumps = Math.max(2, Math.round(W / 100));
-  for (let c = 0, tries = 0; c < clumps && tries < clumps * 30; tries++) {
-    const cx = -6 + rnd() * (W + 12);
-    const cy = 24 + rnd() * (ROWS - 26);
-    const r = 9 + rnd() * 5;
-    if (!fits(cx, cy, r + 6, placed.length)) continue;
-    c++;
+  const slots = [W * (0.46 + rnd() * 0.08)];
+  for (let c = 0; c < clumps; c++) {
+    const x = (c + 0.5) * (W / clumps);
+    if (Math.abs(x - slots[0]) > W / clumps / 2) slots.push(x);
+  }
+  slots.forEach((sx, c) => {
+    for (let tries = 0; tries < 30; tries++) {
+      const middle = c === 0;
+      const cx = middle ? sx : sx + (rnd() - 0.5) * (W / clumps) * 0.7;
+      const cy = middle ? 26 + rnd() * 6 : 24 + rnd() * (ROWS - 26);
+      const r = middle ? 10 + rnd() * 3 : 9 + rnd() * 5;
+      if (!middle && !fits(cx, cy, r + 6, placed.length)) continue;
+      addClump(cx, cy, r, middle);
+      return;
+    }
+  });
+  function addClump(cx: number, cy: number, r: number, bloom: boolean) {
     const own = placed.length;
-    placed.push({ x: cx, y: cy, r, size: 2 });
+    placed.push({ x: cx, y: cy, r, size: 2, bloom });
     const members = 2 + Math.floor(rnd() * 4);
     for (let m = 0, mt = 0; m < members && mt < 40; mt++) {
       const small = rnd() < 0.4;
@@ -600,7 +612,7 @@ function makePond(W: number): Pond {
     const flip = rnd() < 0.5;
     const jx = Math.round((rnd() - 0.5) * p.r * 0.5);
     let rows: string[] | null = null;
-    if (p.size === 2 && (roll < 0.55 || (flowers === 0 && n === placed.length - 1))) rows = LILY;
+    if (p.size === 2 && (roll < 0.55 || p.bloom || (flowers === 0 && n === placed.length - 1))) rows = LILY;
     else if (p.size === 1 && roll < 0.3) rows = roll < 0.1 || p.r < 6.5 ? LILY_YELLOW : LILY_SMALL;
     else if (p.size === 0 && roll < 0.2) rows = LILY_BUD;
     if (!rows) return;
