@@ -44,6 +44,57 @@ const BLOOM = rgba("#e1e1a5");
 const BLOOM_PALE = rgba("#e6f1c7");
 const BLOOM_SHADE = rgba("#aec78e");
 const EYE = rgba("#141414");
+
+const LILY_COLOURS: Record<string, number | undefined> = {
+  A: rgba("#f3d6e5"),
+  B: rgba("#e7b5d0"),
+  C: rgba("#e096a8"),
+  D: rgba("#cf718b"),
+  E: rgba("#a95f74"),
+  W: rgba("#f4eda2"),
+  Y: rgba("#e7cb79"),
+  O: rgba("#e3a04f"),
+  G: rgba("#b9a862"),
+};
+const LILY = [
+  "........C........",
+  "....C..CCC..C....",
+  "...CC..CDC..CC...",
+  "..CCDC.CDC.CDCC..",
+  "B.CCDCCCDCCCDCC.B",
+  "BB.CDDCCDCCDDC.BB",
+  "BBBCCDCDDDCDCCBBB",
+  ".BBBCCBCACBCCBBB.",
+  ".ABBBCBBABBCBBBA.",
+  "..ABBBCBBBCBBBA..",
+  "...AABBCBCBBAA...",
+  ".....EEEEEEE.....",
+];
+const LILY_SMALL = [
+  ".....C.....",
+  "..C..C..C..",
+  "..CDCDCDC..",
+  "B.CDCDCDC.B",
+  "BBCCDDDCCBB",
+  ".BBCBABCBB.",
+  "..ABBCBBA..",
+  "...EEEEE...",
+];
+const LILY_YELLOW = [
+  "...O...",
+  ".O.W.O.",
+  ".WOWOW.",
+  "WWYWYWW",
+  ".WYYYW.",
+  "..GGG..",
+];
+const LILY_BUD = [
+  ".A..",
+  "ABB.",
+  "BCCD",
+  ".CD.",
+  "..E.",
+];
 const EYE_RIM = rgba("#3a2a26");
 
 type PadColours = { rim: number; base: number; light: number; vein: number };
@@ -426,81 +477,138 @@ function makePond(W: number): Pond {
 
   const pads = new Uint32Array(W * ROWS);
   const padShadow = new Uint8Array(W * ROWS);
-  const placed: { x: number; y: number; r: number }[] = [];
   const put = (x: number, y: number, col: number) => {
     if (x >= 0 && x < W && y >= 0 && y < ROWS && pads[y * W + x]) pads[y * W + x] = col;
   };
-  const place = (count: number, rMin: number, rMax: number, big: boolean) => {
-    for (let tries = 0, made = 0; made < count && tries < count * 40; tries++) {
-      const r = rMin + rnd() * (rMax - rMin);
-      const cx = -4 + rnd() * (W + 8);
-      const cy = 18 + rnd() * (ROWS - 10);
-      if (placed.some((p) => Math.hypot(p.x - cx, p.y - cy) < p.r + r + 6)) continue;
-      placed.push({ x: cx, y: cy, r });
-      made++;
-      const pal = big && rnd() < 0.35 ? PAD_DARK : PAD_GREEN;
-      const notch = rnd() * Math.PI * 2;
-      const notchHalf = 0.22 + rnd() * 0.14;
-      const a1 = rnd() * 6.3;
-      const a2 = rnd() * 6.3;
-      const a3 = rnd() * 6.3;
-      const lobe = big ? 1 : 0.5;
-      // Big pads often grow a second, smaller lobe, which makes them read as clumps.
-      const extra = big
-        ? Array.from({ length: rnd() < 0.6 ? 1 + Math.floor(rnd() * 2) : 0 }, () => {
-            const ang = notch + Math.PI + (rnd() - 0.5) * 2.6;
-            return { x: cx + Math.cos(ang) * r * 0.75, y: cy + Math.sin(ang) * r * 0.75, r: r * (0.45 + rnd() * 0.2) };
-          })
-        : [];
-      const reach = Math.ceil(r * 1.6 + 2);
-      for (let y = Math.floor(cy - reach); y <= Math.ceil(cy + reach); y++) {
-        for (let x = Math.floor(cx - reach); x <= Math.ceil(cx + reach); x++) {
-          if (x < 0 || x >= W || y < 0 || y >= ROWS || y <= edge[x] + 3) continue;
-          const dx = x + 0.5 - cx;
-          const dy = y + 0.5 - cy;
-          const d = Math.hypot(dx, dy);
-          const th = Math.atan2(dy, dx);
-          const rr = r * (1 + lobe * (0.09 * Math.sin(3 * th + a1) + 0.06 * Math.sin(5 * th + a2) + 0.04 * Math.sin(9 * th + a3)));
-          const off = Math.abs(angDiff(th, notch));
-          const cut = notchHalf * (0.35 + (0.65 * d) / rr);
-          // Distance in from the pad's edge, across the main pad and any extra lobes.
-          let inside = d > 1.2 && off < cut ? -1 : Math.min(rr - d, d > 1.2 ? (off - cut) * d : Infinity);
-          for (const e of extra) {
-            const ed = Math.hypot(x + 0.5 - e.x, y + 0.5 - e.y);
-            const er = e.r * (1 + 0.1 * Math.sin(4 * Math.atan2(y - e.y, x - e.x) + a2));
-            inside = Math.max(inside, er - ed);
-          }
-          if (inside <= 0) continue;
-          const lit = (-dx * 0.6 - dy * 0.8) / rr;
-          let col = pal.base;
-          if (inside < 1.2) col = pal.rim;
-          else if (inside < 2.6 && lit < -0.2) col = pal.vein;
-          else if (lit > 0.35) col = pal.light;
-          else if (big && Math.sin(x * 0.38 + a1) * Math.sin(y * 0.44 + a2) + 0.4 * Math.sin(x * 0.9 - y * 0.7 + a3) > 0.7) col = pal.vein;
-          pads[y * W + x] = col;
+  // size: 0 small, 1 medium, 2 big.
+  const drawPad = (cx: number, cy: number, r: number, size: number) => {
+    const big = size === 2;
+    const pal = size > 0 && rnd() < 0.3 ? PAD_DARK : PAD_GREEN;
+    const notch = rnd() * Math.PI * 2;
+    const notchHalf = 0.22 + rnd() * 0.14;
+    const a1 = rnd() * 6.3;
+    const a2 = rnd() * 6.3;
+    const a3 = rnd() * 6.3;
+    const lobe = [0.5, 0.75, 1][size];
+    // Big pads often grow a second, smaller lobe, which makes them read as clumps.
+    const extra = big
+      ? Array.from({ length: rnd() < 0.5 ? 1 + Math.floor(rnd() * 2) : 0 }, () => {
+          const ang = notch + Math.PI + (rnd() - 0.5) * 2.6;
+          return { x: cx + Math.cos(ang) * r * 0.75, y: cy + Math.sin(ang) * r * 0.75, r: r * (0.45 + rnd() * 0.2) };
+        })
+      : [];
+    const reach = Math.ceil(r * 1.6 + 2);
+    for (let y = Math.floor(cy - reach); y <= Math.ceil(cy + reach); y++) {
+      for (let x = Math.floor(cx - reach); x <= Math.ceil(cx + reach); x++) {
+        if (x < 0 || x >= W || y < 0 || y >= ROWS || y <= edge[x] + 3) continue;
+        const dx = x + 0.5 - cx;
+        const dy = y + 0.5 - cy;
+        const d = Math.hypot(dx, dy);
+        const th = Math.atan2(dy, dx);
+        const rr = r * (1 + lobe * (0.09 * Math.sin(3 * th + a1) + 0.06 * Math.sin(5 * th + a2) + 0.04 * Math.sin(9 * th + a3)));
+        const off = Math.abs(angDiff(th, notch));
+        const cut = notchHalf * (0.35 + (0.65 * d) / rr);
+        // Distance in from the pad's edge, across the main pad and any extra lobes.
+        let inside = d > 1.2 && off < cut ? -1 : Math.min(rr - d, d > 1.2 ? (off - cut) * d : Infinity);
+        for (const e of extra) {
+          const ed = Math.hypot(x + 0.5 - e.x, y + 0.5 - e.y);
+          const er = e.r * (1 + 0.1 * Math.sin(4 * Math.atan2(y - e.y, x - e.x) + a2));
+          inside = Math.max(inside, er - ed);
         }
+        if (inside <= 0) continue;
+        const lit = (-dx * 0.6 - dy * 0.8) / rr;
+        let col = pal.base;
+        if (inside < 1.2) col = pal.rim;
+        else if (inside < 2.6 && lit < -0.2) col = pal.vein;
+        else if (lit > 0.35) col = pal.light;
+        else if (size > 0 && Math.sin(x * 0.38 + a1) * Math.sin(y * 0.44 + a2) + 0.4 * Math.sin(x * 0.9 - y * 0.7 + a3) > 0.7) col = pal.vein;
+        pads[y * W + x] = col;
       }
-      if (big && rnd() < 0.55) {
-        // A pale squiggle where light catches the pad: yellow on top, greener underneath.
-        const ang = notch + Math.PI + (rnd() - 0.5) * 0.8;
-        const ox = Math.round(cx + Math.cos(ang) * r * 0.35) - 3;
-        const oy = Math.round(cy + Math.sin(ang) * r * 0.35);
-        const marks: [number, number, number][] = [
-          [0, 1, BLOOM_SHADE], [1, 1, BLOOM_PALE], [2, 1, BLOOM_PALE], [3, 1, BLOOM_SHADE],
-          [2, 0, BLOOM], [3, 0, BLOOM], [4, 0, BLOOM], [5, -1, BLOOM], [6, -1, BLOOM_PALE],
-          [4, 1, BLOOM_SHADE], [5, 0, BLOOM_PALE],
-        ];
-        for (const [mx, my, col] of marks) put(ox + mx, oy + my, col);
-      } else if (!big && rnd() < 0.4) {
-        const ox = Math.round(cx - r * 0.3);
-        const oy = Math.round(cy - r * 0.3);
-        put(ox, oy, BLOOM_SHADE);
-        put(ox + 1, oy, BLOOM);
+    }
+    if (big && rnd() < 0.55) {
+      // A pale squiggle where light catches the pad: yellow on top, greener underneath.
+      const ang = notch + Math.PI + (rnd() - 0.5) * 0.8;
+      const ox = Math.round(cx + Math.cos(ang) * r * 0.35) - 3;
+      const oy = Math.round(cy + Math.sin(ang) * r * 0.35);
+      const marks: [number, number, number][] = [
+        [0, 1, BLOOM_SHADE], [1, 1, BLOOM_PALE], [2, 1, BLOOM_PALE], [3, 1, BLOOM_SHADE],
+        [2, 0, BLOOM], [3, 0, BLOOM], [4, 0, BLOOM], [5, -1, BLOOM], [6, -1, BLOOM_PALE],
+        [4, 1, BLOOM_SHADE], [5, 0, BLOOM_PALE],
+      ];
+      for (const [mx, my, col] of marks) put(ox + mx, oy + my, col);
+    } else if (size === 0 && rnd() < 0.4) {
+      const ox = Math.round(cx - r * 0.3);
+      const oy = Math.round(cy - r * 0.3);
+      put(ox, oy, BLOOM_SHADE);
+      put(ox + 1, oy, BLOOM);
+    }
+  };
+
+  // Pads grow in loose clumps (one big pad with smaller ones around it), with open water
+  // between clumps and the odd stray pad.
+  const placed: { x: number; y: number; r: number; size: number }[] = [];
+  const fits = (x: number, y: number, r: number, own: number) =>
+    placed.every((p, i) => Math.hypot(p.x - x, p.y - y) >= (i >= own ? (p.r + r) * 0.85 : p.r + r + 8));
+  const clumps = Math.max(2, Math.round(W / 100));
+  for (let c = 0, tries = 0; c < clumps && tries < clumps * 30; tries++) {
+    const cx = -6 + rnd() * (W + 12);
+    const cy = 24 + rnd() * (ROWS - 26);
+    const r = 9 + rnd() * 5;
+    if (!fits(cx, cy, r + 6, placed.length)) continue;
+    c++;
+    const own = placed.length;
+    placed.push({ x: cx, y: cy, r, size: 2 });
+    const members = 2 + Math.floor(rnd() * 4);
+    for (let m = 0, mt = 0; m < members && mt < 40; mt++) {
+      const small = rnd() < 0.4;
+      const mr = small ? 3 + rnd() * 1.8 : 5.5 + rnd() * 3.5;
+      const ang = rnd() * Math.PI * 2;
+      const dist = r + mr * (0.6 + rnd() * 0.8) + rnd() * 4;
+      const mx = cx + Math.cos(ang) * dist * 1.2;
+      const my = cy + Math.sin(ang) * dist * 0.85;
+      if (my < 14 || !fits(mx, my, mr, own)) continue;
+      placed.push({ x: mx, y: my, r: mr, size: small ? 0 : 1 });
+      m++;
+    }
+  }
+  for (let s = 0, tries = 0; s < Math.round(W / 140) && tries < 60; tries++) {
+    const r = 3 + rnd() * 2;
+    const x = rnd() * W;
+    const y = 16 + rnd() * (ROWS - 14);
+    if (!fits(x, y, r + 4, placed.length)) continue;
+    placed.push({ x, y, r, size: 0 });
+    s++;
+  }
+  for (const p of placed) drawPad(p.x, p.y, p.r, p.size);
+
+  // Water lilies sit on some of the pads: open pink flowers on big pads, smaller flowers and
+  // buds on the others.
+  const sprite = (rows: string[], x0: number, y0: number, flip: boolean) => {
+    for (let j = 0; j < rows.length; j++) {
+      const row = rows[j];
+      for (let i = 0; i < row.length; i++) {
+        const col = LILY_COLOURS[row[flip ? row.length - 1 - i : i]];
+        const x = x0 + i;
+        const y = y0 + j;
+        if (col && x >= 0 && x < W && y >= 0 && y < ROWS && y > edge[x] + 2) pads[y * W + x] = col;
       }
     }
   };
-  place(Math.max(2, Math.round(W / 110)), 9, 15, true);
-  place(Math.round(W / 60), 3.2, 5.6, false);
+  let flowers = 0;
+  placed.forEach((p, n) => {
+    const roll = rnd();
+    const flip = rnd() < 0.5;
+    const jx = Math.round((rnd() - 0.5) * p.r * 0.5);
+    let rows: string[] | null = null;
+    if (p.size === 2 && (roll < 0.55 || (flowers === 0 && n === placed.length - 1))) rows = LILY;
+    else if (p.size === 1 && roll < 0.3) rows = roll < 0.1 || p.r < 6.5 ? LILY_YELLOW : LILY_SMALL;
+    else if (p.size === 0 && roll < 0.2) rows = LILY_BUD;
+    if (!rows) return;
+    flowers++;
+    const w = rows[0].length;
+    const h = rows.length;
+    sprite(rows, Math.round(p.x - w / 2) + jx, Math.round(p.y - h * 0.8), flip);
+  });
   for (let y = 0; y < ROWS - 3; y++) {
     for (let x = 0; x < W - 2; x++) {
       const i = y * W + x;
