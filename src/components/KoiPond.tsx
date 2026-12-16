@@ -545,28 +545,30 @@ function makePond(W: number): Pond {
   };
 
   // Pads grow in loose clumps (one big pad with smaller ones around it), with open water
-  // between clumps and the odd stray pad. One clump always sits in the upper middle, and
-  // the rest are spread across the width so they never all bunch up in one corner.
+  // between clumps and the odd stray pad. One clump always sits in the upper middle and one
+  // in the bottom left, and the rest are spread across the width so they never all bunch
+  // up in one corner.
   const placed: { x: number; y: number; r: number; size: number; bloom?: boolean }[] = [];
   const fits = (x: number, y: number, r: number, own: number) =>
     placed.every((p, i) => Math.hypot(p.x - x, p.y - y) >= (i >= own ? (p.r + r) * 0.85 : p.r + r + 8));
-  const clumps = Math.max(2, Math.round(W / 100));
-  const slots = [W * (0.46 + rnd() * 0.08)];
+  const clumps = Math.max(3, Math.round(W / 100));
+  const gap = W / clumps / 2;
+  const midX = W * (0.46 + rnd() * 0.08);
+  const leftX = Math.max(14, W * (0.08 + rnd() * 0.08));
+  addClump(midX, 26 + rnd() * 6, 10 + rnd() * 3, true);
+  addClump(leftX, ROWS - 20 + rnd() * 5, 10 + rnd() * 3, false);
   for (let c = 0; c < clumps; c++) {
-    const x = (c + 0.5) * (W / clumps);
-    if (Math.abs(x - slots[0]) > W / clumps / 2) slots.push(x);
-  }
-  slots.forEach((sx, c) => {
+    const sx = (c + 0.5) * (W / clumps);
+    if (Math.abs(sx - midX) <= gap || Math.abs(sx - leftX) <= gap) continue;
     for (let tries = 0; tries < 30; tries++) {
-      const middle = c === 0;
-      const cx = middle ? sx : sx + (rnd() - 0.5) * (W / clumps) * 0.7;
-      const cy = middle ? 26 + rnd() * 6 : 24 + rnd() * (ROWS - 26);
-      const r = middle ? 10 + rnd() * 3 : 9 + rnd() * 5;
-      if (!middle && !fits(cx, cy, r + 6, placed.length)) continue;
-      addClump(cx, cy, r, middle);
-      return;
+      const cx = sx + (rnd() - 0.5) * (W / clumps) * 0.45;
+      const cy = 24 + rnd() * (ROWS - 26);
+      const r = 9 + rnd() * 5;
+      if (!fits(cx, cy, r + 6, placed.length)) continue;
+      addClump(cx, cy, r, false);
+      break;
     }
-  });
+  }
   function addClump(cx: number, cy: number, r: number, bloom: boolean) {
     const own = placed.length;
     placed.push({ x: cx, y: cy, r, size: 2, bloom });
@@ -575,7 +577,7 @@ function makePond(W: number): Pond {
       const small = rnd() < 0.4;
       const mr = small ? 3 + rnd() * 1.8 : 5.5 + rnd() * 3.5;
       const ang = rnd() * Math.PI * 2;
-      const dist = r + mr * (0.6 + rnd() * 0.8) + rnd() * 4;
+      const dist = r + mr * (0.8 + rnd() * 0.9) + rnd() * 6;
       const mx = cx + Math.cos(ang) * dist * 1.2;
       const my = cy + Math.sin(ang) * dist * 0.85;
       if (my < 14 || !fits(mx, my, mr, own)) continue;
