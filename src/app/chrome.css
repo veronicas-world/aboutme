@@ -1,5 +1,5 @@
 /* Site chrome: pure white pages, a dotted flourish in the top-left corner, your name in bold
-   uppercase sans, and the menu above the pixel clouds at the bottom. */
+   uppercase sans, and the menu above the pixel koi pond at the bottom. */
 
 /* ---- pure white on every page ---- */
 :root {
@@ -58,7 +58,7 @@ html, body { background: #ffffff; }
   margin-block-start: max(0px, calc(var(--corner-w) * 0.63 + var(--corner-top) - 40px));
 }
 
-/* ---- the menu sits at the bottom of every page, above the clouds ---- */
+/* ---- the menu sits at the bottom of every page, above the koi pond ---- */
 .site-footer-nav {
   display: flex;
   flex-wrap: wrap;
@@ -140,11 +140,12 @@ html, body { background: #ffffff; }
   }
   .page:has(.home-intro[data-settled]) > .site-corner,
   .home-main:has(.home-intro[data-settled]) > .home-name { animation: footer-enter 0.5s ease-out; }
-}/* ---- bottom of every page: the pixel-cloud landscape ---- */
-/* Every page fills the window. The clouds sit just under the content and take up
-   a little of any spare room, so there's never a big gap above them. */
+}
+/* ---- bottom of every page: the pixel koi pond ---- */
+/* Every page fills the window. The pond sits just under the content and takes up
+   a little of any spare room, so there's never a big gap above it. */
 .page {
-  --cloud-band-height: clamp(130px, 15vw, 200px);
+  --pond-height: clamp(150px, 17vw, 230px);
   display: flex;
   flex-direction: column;
   min-height: 100svh;
@@ -165,33 +166,20 @@ html, body { background: #ffffff; }
   background: none;
   padding: 0;
 }
-.cloud-band {
-  --cloud-travel: 26px;
-  --cloud-sky: 26.6667%;
+.koi-pond {
   position: relative;
   flex: none;
-  height: var(--cloud-band-height);
-  image-rendering: pixelated;
+  height: var(--pond-height);
   pointer-events: none;
 }
-.cloud-band::before,
-.cloud-band::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  /* Overscan the original art so neither edge comes into view as it drifts. */
-  background: url("/retro/cloud-band.png") center / max(1125px, calc(100% + 2 * var(--cloud-travel))) 100% no-repeat;
-}
-/* Keep the sparse sky still and move only the clouds beneath it. */
-.cloud-band::before { clip-path: inset(0 0 calc(100% - var(--cloud-sky)) 0); }
-.cloud-band::after { clip-path: inset(var(--cloud-sky) 0 0); }
-@media (prefers-reduced-motion: no-preference) {
-  .cloud-band::after { animation: cloud-drift 4.32s steps(16, end) infinite alternate; }
-}
-@keyframes cloud-drift {
-  from { background-position-x: calc(50% - var(--cloud-travel)); }
-  to { background-position-x: calc(50% + var(--cloud-travel)); }
+/* Plain water until the script draws the first frame. */
+.koi-pond:not([data-ready]) { background: linear-gradient(transparent 8px, #5f7da5 8px); }
+.koi-pond canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  image-rendering: pixelated;
 }
 @media (max-width: 730px) {
-  .page { --cloud-band-height: clamp(96px, 30vw, 120px); }
+  .page { --pond-height: clamp(120px, 34vw, 150px); }
 }

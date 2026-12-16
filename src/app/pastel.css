@@ -87,7 +87,7 @@
 }
 .home-bio-copy {
   /* Give short bios enough scroll room to sit below the menu (about 80px with the gap). */
-  min-block-size: calc(100dvh - 80px - var(--cloud-band-height));
+  min-block-size: calc(100dvh - 80px - var(--pond-height));
 }
 @media (width > 820px) {
   .home-bio { width: min(100%, 860px); font-size: 17px; }
